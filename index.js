@@ -1,0 +1,77 @@
+const fs = require("fs");
+
+const path = require("path");
+const dbPath = path.join(process.cwd(), "db.json");
+const staticPath = path.join(process.cwd(), "static");
+
+const jsonServer = require("json-server");
+const server = jsonServer.create();
+
+const PORT = 3002;
+const os = require("os");
+const networkInterfaces = os.networkInterfaces();
+
+const getServerUrl = (port) => {
+  const local = [];
+  const network = [];
+  Object.values(networkInterfaces)
+    .flatMap((nInterface) => nInterface ?? [])
+    .filter(
+      (detail) =>
+        detail.address && (detail.family === "IPv4" || detail.family === 4)
+    )
+    .forEach((detail) => {
+      const protocol = "http";
+      const host = detail.address;
+      const url = `${protocol}://${host}:${port}`;
+      if (detail.address.includes("127.0.0.1")) {
+        local.push(url);
+      } else {
+        network.push(url);
+      }
+    });
+  return {
+    local,
+    network,
+  };
+};
+
+
+if (!fs.existsSync(dbPath)) {
+  console.log(`\x1b[93m db.json file "${dbPath}" does not exist.\x1b[0m`);
+  console.log("\x1b[93m default db.json file is created and used.\x1b[0m");
+  fs.writeFileSync(
+    dbPath,
+    JSON.stringify(
+      {
+        notes: [],
+      },
+      null,
+      4
+    )
+  );
+}
+const router = jsonServer.router(dbPath);
+const middlewares = jsonServer.defaults({
+  static: staticPath,
+});
+
+// 设置默认中间件（记录器、静态、cors 和无缓存）
+server.use(middlewares);
+
+const serverUrls = getServerUrl(PORT);
+
+// 使用默认路由器
+server.use(router);
+server.listen(PORT, () => {
+  console.log(
+    [
+      `\x1b[92m onlinenotes-server started \x1b[0m`,
+      "",
+      `- Local: `,
+      ...serverUrls.local,
+      `- Network: `,
+      ...serverUrls.network,
+    ].join("\n")
+  );
+});

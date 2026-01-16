@@ -1,0 +1,24 @@
+{
+  "name": "onlinenotes",
+  "version": "1.0.0",
+  "description": "在线笔记",
+  "main": "index.js",
+  "type":"commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "https": "node https-json-server.js",
+    "ncchttps": "ncc build https-json-server.js -o distHttps -m",
+    "ncchttp": "ncc build index.js -o distHttp  -m"
+  },
+  "keywords": [
+    "安全的在线记事本，跨设备数据同步"
+  ],
+  "author": "xie",
+  "license": "ISC",
+  "dependencies": {
+    "json-server": "^0.17.4"
+  },
+  "devDependencies": {
+    "@vercel/ncc": "^0.38.4"
+  }
+}
